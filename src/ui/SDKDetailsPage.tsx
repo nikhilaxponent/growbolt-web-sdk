@@ -94,11 +94,6 @@ export default function SDKDetailsPage({
     return cleaned !== "" && cleaned !== "null" && cleaned !== "undefined" && cleaned !== "none";
   };
 
-  const formatAmount = (value: string | number | undefined) => {
-    const num = Number(value || 0);
-    return Number.isInteger(num) ? num.toString() : num.toFixed(3);
-  };
-
   const totalReward =
     details?.payments?.reduce(
       (sum: number, payment: any) => sum + Number(payment.user_payout || 0),
