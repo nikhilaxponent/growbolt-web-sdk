@@ -11,8 +11,12 @@ export interface SDKConfig {
   timeout?: number;
   sub4?: string;
   /** `"inline"` (default) renders the offerwall directly into the host DOM.
-   *  `"iframe"` renders it in a sandboxed `<iframe>` loaded from `offerwallUrl`. */
-  renderMode?: 'inline' | 'iframe';
+   *  `"iframe"` renders it in a sandboxed `<iframe>` loaded from `offerwallUrl`.
+   *  `"external-browser"` opens the offerwall in the OS system browser via a
+   *  short-lived launch token. Fire-and-forget: no real-time host events are
+   *  forwarded back (widget_opened fires immediately; widget_closed fires on
+   *  visibilitychange when the user returns). Designed for native WebView hosts. */
+  renderMode?: 'inline' | 'iframe' | 'external-browser';
   /** URL of the hosted offerwall bundle. Only used when `renderMode: "iframe"`.
    *  Defaults to `https://sdk.growbolt.ai/offerwall/offerwall.html`. */
   offerwallUrl?: string;

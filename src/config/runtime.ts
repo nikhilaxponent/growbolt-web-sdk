@@ -60,6 +60,19 @@ export function getDefaultApiBaseUrl(): string {
   ).replace(/\/$/, "");
 }
 
+/**
+ * API origin for standalone/external-browser mode.
+ * Skips localhost detection — the offerwall page may be served from localhost
+ * during development but must always talk to the real backend.
+ */
+export function getStandaloneApiBaseUrl(): string {
+  return (
+    readRuntimeGlobalOverride() ||
+    readBuildDefault() ||
+    PRODUCTION_API_BASE_URL
+  ).replace(/\/$/, "");
+}
+
 /** Resolve API origin: optional init override, then defaults above. */
 export function resolveApiBaseUrl(override?: string): string {
   const base = (override || getDefaultApiBaseUrl()).trim();
