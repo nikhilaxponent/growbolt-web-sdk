@@ -5,6 +5,27 @@ metadata:
   type: project
 ---
 
+Phase 1 refactor (2026-08) introduced Renderer abstraction and React DI.
+Phase 3 (2026-09-02): added `renderMode: "external-browser"` as a third Renderer strategy.
+
+**external-browser mode — how it works:**
+1. `ExternalBrowserRenderer.open()` (in `src/renderers/external-browser/`) calls `POST /api/v1/sdk/launch-token/` (SdkToken auth) → gets short-lived opaque token
+2. Builds URL: `offerwall.html?lt=<token>` — no apiKey, no sub4 in URL; sub4 bound to token server-side
+3. Opens via `openExternalUrl()` (existing utility, handles Android/iOS/RN/browser)
+4. Emits `widget_opened` immediately; `visibilitychange` fires `widget_closed` when user returns
+5. Offerwall bundle detects `?lt=` → creates `StandaloneSDKService` (no bridge) → calls backend with `Authorization: SdkLaunch <token>`
+
+**Tracking / attribution contract for external-browser:**
+Backend's SdkLaunch handler on redeemOffer MUST embed sub4 in returned URLs (resolved from token). `buildAttributedUrl` sees `sdk.sub4 = null` → skips client-side append → URL unchanged. Attribution identical to iframe/inline mode.
+
+**Fire-and-forget limitations:**
+- `widget_opened` fires when URL is handed to OS (not on page load)
+- `widget_closed` fires on `visibilitychange` (not on `GB_CLOSE`)
+- In-offerwall events (offer_click) do NOT propagate back to host SDK
+
+**New files:** `src/renderers/external-browser/ExternalBrowserRenderer.ts`, `src/iframe-host/StandaloneSDKService.ts`
+**Modified:** `src/types/sdk.ts` (renderMode union), `src/services/api/endpoints.ts` (SDK_LAUNCH_TOKEN), `src/renderers/RendererFactory.ts`, `src/iframe-host/index.tsx` (standalone routing on ?lt=)
+
 Phase 1 refactor (2026-08) introduced Renderer abstraction and React dependency injection.
 
 **Key new files:**
